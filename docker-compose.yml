@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  yousef-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: yousef_bot
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - API_URL=http://yousef-api:8000
+      - DATABASE_URL=sqlite:///./yousef.db
+    volumes:
+      - ./:/app
+      - ./data:/app/data
+    depends_on:
+      - yousef-api
+    networks:
+      - yousef-network
+    restart: unless-stopped
+
+  yousef-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: yousef_api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./yousef.db
+      - SECRET_KEY=${SECRET_KEY}
+      - DEBUG=${DEBUG}
+    volumes:
+      - ./backend:/app
+      - ./yousef.db:/app/yousef.db
+    networks:
+      - yousef-network
+    restart: unless-stopped
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+
+networks:
+  yousef-network:
+    driver: bridge
+
+volumes:
+  yousef-data:
